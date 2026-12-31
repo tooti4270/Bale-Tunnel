@@ -150,9 +150,18 @@ val cargoBuild by tasks.registering(Exec::class) {
     // API >= 24 — so without this the .so fails to link once webrtc-rs is
     // in the shim. Kept in sync with `minSdk` (24) above.
     val apiLevel = (android.defaultConfig.minSdk ?: 24).toString()
+    // Wrap in bash so a cargo failure surfaces its tail as GitHub
+    // Actions ::error:: annotations (visible without log access).
+    val cargoCmd = (listOf(cargo, "ndk") + rustAbiArgs +
+        listOf("--platform", apiLevel, "-o", rustJniLibs.absolutePath, "build") + cargoProfileFlag)
+        .joinToString(" ")
     commandLine(
-        listOf(cargo, "ndk") + rustAbiArgs +
-            listOf("--platform", apiLevel, "-o", rustJniLibs.absolutePath, "build") + cargoProfileFlag
+        "bash", "-c",
+        cargoCmd + " 2>&1 | tee /tmp/cargo-build.log; " +
+        "rc=\${PIPESTATUS[0]}; " +
+        "if [ \$rc -ne 0 ]; then " +
+        "tail -n 80 /tmp/cargo-build.log | while IFS= read -r l; do echo \"::error::\$l\"; done; " +
+        "exit \$rc; fi"
     )
     // Source-set inputs — anything a human edit would touch.
     inputs.file("$rustDir/Cargo.toml")
