@@ -27,7 +27,7 @@ use tokio_tungstenite::{connect_async, tungstenite};
 pub const WS_HOST:       &str = "next-ws.bale.ai";
 pub const WS_PATH:       &str = "/ws/";
 pub const PROTO_VERSION: i32  = 1;
-pub const API_VERSION:   i64  = 151_668;
+pub const API_VERSION:   i64  = 193_962;
 
 /// Per-RPC timeout. Matches the 30 s the Kotlin client uses; long
 /// enough that a slow Bale backend (a few seconds is common) still
@@ -1641,7 +1641,7 @@ mod tests {
         let buf = encode_handshake();
         // Outer: f3, wire=2 → tag = (3<<3)|2 = 0x1A
         assert_eq!(buf[0], 0x1A);
-        // Inner length followed by { f1 varint = 1, f2 varint = 151668 }
+        // Inner length followed by { f1 varint = 1, f2 varint = 193962 }
         let mut r = ProtoReader::new(&buf);
         let (f, w) = r.tag().unwrap();
         assert_eq!((f, w), (3, 2));

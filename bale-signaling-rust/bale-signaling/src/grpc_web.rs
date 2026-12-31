@@ -12,6 +12,23 @@ use crate::proto::ProtoError;
 use std::time::Duration;
 
 const ORIGIN: &str = "https://web.bale.ai";
+// Current Bale web client metadata (web.bale.ai). Bale rejects
+// sign-in from clients that omit it / report an old app_version
+// with an "update Bale" error, so send the same headers the web
+// app sends on every gRPC-web call.
+const APP_VERSION:     &str = "193962";
+const BROWSER_TYPE:    &str = "1";
+const BROWSER_VERSION: &str = "138.0.0.0";
+const OS_TYPE:         &str = "3";
+const USER_AGENT:      &str = "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/138.0.0.0 Safari/537.36";
+
+fn session_id() -> String {
+    use std::time::{SystemTime, UNIX_EPOCH};
+    SystemTime::now()
+        .duration_since(UNIX_EPOCH)
+        .map(|d| d.as_millis().to_string())
+        .unwrap_or_else(|_| "0".to_string())
+}
 
 /// Errors surfaced to callers (BaleAuth, contact RPCs, …).
 #[derive(Debug)]
@@ -133,11 +150,23 @@ pub async fn call(
     access_token: Option<&str>,
 ) -> Result<Vec<u8>, GrpcError> {
     let url = format!("https://{host}/{service}/{method}");
+    let session = session_id();
     let mut req = client
         .post(&url)
         .header("Content-Type", "application/grpc-web+proto")
         .header("X-Grpc-Web",   "1")
         .header("Origin",       ORIGIN)
+        .header("User-Agent",   USER_AGENT)
+        .header("app_version",     APP_VERSION)
+        .header("browser_type",    BROWSER_TYPE)
+        .header("browser_version", BROWSER_VERSION)
+        .header("os_type",         OS_TYPE)
+        .header("session_id",      &session)
+        .header("mt_app_version",     APP_VERSION)
+        .header("mt_browser_type",    BROWSER_TYPE)
+        .header("mt_browser_version", BROWSER_VERSION)
+        .header("mt_os_type",         OS_TYPE)
+        .header("mt_session_id",      &session)
         .body(encode_frame(payload));
     if let Some(tok) = access_token {
         req = req.header("Cookie", format!("access_token={tok}"));
