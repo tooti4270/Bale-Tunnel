@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="tunnel_outline">#DED1EB</color>
+    <style name="Theme.BaleTunnel" parent="Theme.MaterialComponents.DayNight.DarkActionBar">
+        <item name="colorPrimary">#693CAD</item>
+        <item name="colorPrimaryVariant">#382253</item>
+        <item name="colorOnPrimary">#FFFFFF</item>
+        <item name="colorSecondary">#693CAD</item>
+        <item name="colorOnSecondary">#FFFFFF</item>
+        <item name="android:colorBackground">#F8F3FC</item>
+        <item name="colorOnBackground">#251937</item>
+        <item name="colorSurface">#FFFFFF</item>
+        <item name="colorOnSurface">#251937</item>
+        <item name="actionBarStyle">@style/Widget.BaleTunnel.ActionBar</item>
+        <item name="android:statusBarColor">#382253</item>
+        <item name="android:windowLightNavigationBar">true</item>
+        <item name="android:navigationBarColor">#F8F3FC</item>
+    </style>
+    <style name="Widget.BaleTunnel.ActionBar" parent="Widget.MaterialComponents.ActionBar.Primary">
+        <item name="background">#382253</item>
+    </style>
+</resources>

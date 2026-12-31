@@ -1,0 +1,20 @@
+bale-tunnel-node/node_modules/
+bale-tunnel-node/.bale-token
+bale-tunnel-node/.allowed-callers.json
+
+# Android / Gradle
+bale-tunnel-android/**/build/
+bale-tunnel-android/.gradle/
+bale-tunnel-android/.idea/
+bale-tunnel-android/local.properties
+bale-tunnel-android/**/*.iml
+*.jks
+*.keystore
+
+# Rust build output — every crate's target/ at any depth.
+target/
+
+# Generated Android native libs (built from the Rust shims).
+bale-tunnel-android/rust/jniLibs/
+
+.DS_Store

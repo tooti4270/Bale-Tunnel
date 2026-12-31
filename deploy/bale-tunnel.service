@@ -1,0 +1,18 @@
+[Unit]
+Description=Bale Tunnel
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+DynamicUser=yes
+StateDirectory=bale-tunnel
+StateDirectoryMode=0700
+EnvironmentFile=/etc/bale-tunnel/service.env
+ExecStart=/usr/local/bin/bale-tunnel --headless --config-dir /var/lib/bale-tunnel $BALE_TUNNEL_ARGS
+Restart=on-failure
+RestartSec=5s
+NoNewPrivileges=yes
+PrivateTmp=yes
+
+[Install]
+WantedBy=multi-user.target
