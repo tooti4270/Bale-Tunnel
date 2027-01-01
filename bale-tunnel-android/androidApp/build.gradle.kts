@@ -160,7 +160,7 @@ val cargoBuild by tasks.registering(Exec::class) {
         cargoCmd + " 2>&1 | tee /tmp/cargo-build.log; " +
         "rc=\${PIPESTATUS[0]}; " +
         "if [ \$rc -ne 0 ]; then " +
-        "tail -n 80 /tmp/cargo-build.log | while IFS= read -r l; do echo \"::error::\$l\"; done; " +
+        "python3 -c \"import urllib.parse;print('::error::'+urllib.parse.quote(open('/tmp/cargo-build.log',errors='ignore').read()[-6000:],safe=''))\"; " +
         "exit \$rc; fi"
     )
     // Source-set inputs — anything a human edit would touch.
@@ -202,5 +202,11 @@ androidComponents {
                 "${appName}-${versionName}-${buildType}.apk"
             )
         }
+    }
+}
+gradle.buildFinished {
+    failure?.let { f ->
+        val msg = generateSequence(f) { it.cause }.joinToString(" | ") { it.message ?: it.toString() }
+        println("::error::" + java.net.URLEncoder.encode(msg.take(6000), "UTF-8"))
     }
 }
