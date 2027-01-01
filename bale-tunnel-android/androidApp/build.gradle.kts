@@ -30,8 +30,10 @@ android {
         // which Android's libc only exposes at API >= 24. ~98% of devices.
         minSdk        = 24
         targetSdk     = 34
-        versionCode   = parsedVersionCode ?: 1
-        versionName   = tagVersion ?: "1.0"
+        // Default must stay above every previously shipped build
+        // (1.0 / code 1) so Android accepts install-over updates.
+        versionCode   = parsedVersionCode ?: 101
+        versionName   = tagVersion ?: "1.1"
         // Packaged ABIs are chosen per build type (below) — do NOT set
         // abiFilters here. defaultConfig.abiFilters merges (set union)
         // into every build type, so anything listed here is forced into
@@ -49,16 +51,31 @@ android {
     val ksPass = System.getenv("ANDROID_KEYSTORE_PASSWORD")
     val ksAlias = System.getenv("ANDROID_KEY_ALIAS")
     val ksKeyPass = System.getenv("ANDROID_KEY_PASSWORD")
-    val hasReleaseSigning = !ksPath.isNullOrBlank() && file(ksPath).exists()
+    // Fixed signing key committed with the fork (base64 PKCS12).
+    // Without it, CI builds fall back to each runner's ephemeral
+    // debug keystore: every APK then has a different signature and
+    // Android refuses to install it over the previous one
+    // ("App not installed"), forcing an uninstall that wipes the
+    // Bale login. Env-provided keystore (tag releases) still wins.
+    val bundledKsB64 = file("../keystore/release.p12.b64")
+    val bundledKs: java.io.File? = if (bundledKsB64.exists()) {
+        val out = layout.buildDirectory.file("release.p12").get().asFile
+        out.parentFile.mkdirs()
+        out.writeBytes(java.util.Base64.getMimeDecoder().decode(bundledKsB64.readText()))
+        out
+    } else null
+    val envSigning = !ksPath.isNullOrBlank() && file(ksPath).exists()
             && !ksPass.isNullOrBlank() && !ksAlias.isNullOrBlank() && !ksKeyPass.isNullOrBlank()
+    val hasReleaseSigning = envSigning || bundledKs != null
 
     signingConfigs {
         if (hasReleaseSigning) {
             create("release") {
-                storeFile = file(ksPath!!)
-                storePassword = ksPass
-                keyAlias = ksAlias
-                keyPassword = ksKeyPass
+                storeType = "PKCS12"
+                storeFile = if (envSigning) file(ksPath!!) else bundledKs!!
+                storePassword = if (envSigning) ksPass else "bale-tunnel-signing-2027"
+                keyAlias = if (envSigning) ksAlias else "bale"
+                keyPassword = if (envSigning) ksKeyPass else "bale-tunnel-signing-2027"
             }
         }
     }
