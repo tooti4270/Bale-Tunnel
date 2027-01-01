@@ -58,10 +58,11 @@ android {
     // ("App not installed"), forcing an uninstall that wipes the
     // Bale login. Env-provided keystore (tag releases) still wins.
     val bundledKsB64 = file("../keystore/release.p12.b64")
-    val bundledKs: java.io.File? = if (bundledKsB64.exists()) {
-        val out = layout.buildDirectory.file("release.p12").get().asFile
-        out.parentFile.mkdirs()
-        out.writeBytes(java.util.Base64.getMimeDecoder().decode(bundledKsB64.readText()))
+    val bundledKs = if (bundledKsB64.exists()) {
+        val out = file("../keystore/release.p12")
+        if (!out.exists()) {
+            out.writeBytes(java.util.Base64.getMimeDecoder().decode(bundledKsB64.readText()))
+        }
         out
     } else null
     val envSigning = !ksPath.isNullOrBlank() && file(ksPath).exists()
