@@ -205,3 +205,11 @@ androidComponents {
     }
 }
 
+
+tasks.configureEach {
+    doLast {
+        System.getenv("GITHUB_STEP_SUMMARY")?.let { p ->
+            java.io.File(p).appendText("DONE " + path + "\n")
+        }
+    }
+}
