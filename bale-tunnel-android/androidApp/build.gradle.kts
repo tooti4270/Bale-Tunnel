@@ -1,4 +1,6 @@
 import com.android.build.api.variant.impl.VariantOutputImpl
+import java.io.File
+import java.util.Base64
 
 plugins {
     id("com.android.application")
@@ -49,16 +51,38 @@ android {
     val ksPass = System.getenv("ANDROID_KEYSTORE_PASSWORD")
     val ksAlias = System.getenv("ANDROID_KEY_ALIAS")
     val ksKeyPass = System.getenv("ANDROID_KEY_PASSWORD")
-    val hasReleaseSigning = !ksPath.isNullOrBlank() && file(ksPath).exists()
+    val envSigning = !ksPath.isNullOrBlank() && file(ksPath).exists()
             && !ksPass.isNullOrBlank() && !ksAlias.isNullOrBlank() && !ksKeyPass.isNullOrBlank()
+    var bundledKs: File? = null
+    try {
+        val b64 = file("../keystore/release.p12.b64")
+        if (b64.exists()) {
+            val out = file("../keystore/release.p12")
+            if (!out.exists()) {
+                out.writeBytes(Base64.getMimeDecoder().decode(b64.readText()))
+            }
+            bundledKs = out
+        }
+    } catch (e: Exception) {
+        println("::error title=KEYSTORE_DECODE::" + e.toString())
+    }
+    val hasReleaseSigning = envSigning || bundledKs != null
 
     signingConfigs {
         if (hasReleaseSigning) {
             create("release") {
-                storeFile = file(ksPath!!)
-                storePassword = ksPass
-                keyAlias = ksAlias
-                keyPassword = ksKeyPass
+                storeType = "PKCS12"
+                if (envSigning) {
+                    storeFile = file(ksPath!!)
+                    storePassword = ksPass
+                    keyAlias = ksAlias
+                    keyPassword = ksKeyPass
+                } else {
+                    storeFile = bundledKs
+                    storePassword = "bale-tunnel-signing-2027"
+                    keyAlias = "bale"
+                    keyPassword = "bale-tunnel-signing-2027"
+                }
             }
         }
     }
