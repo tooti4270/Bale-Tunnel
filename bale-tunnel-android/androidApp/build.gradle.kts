@@ -207,10 +207,5 @@ androidComponents {
 
 
 
-gradle.taskGraph.afterTask { task: org.gradle.api.Task, state: org.gradle.api.tasks.TaskState ->
-    state.failure?.let { f ->
-        System.getenv("GITHUB_STEP_SUMMARY")?.let { p ->
-            java.io.File(p).appendText("\nFAILED " + task.path + " " + (f.message ?: f.toString()) + "\n")
-        }
-    }
-}
+
+System.getenv("GITHUB_STEP_SUMMARY")?.let { java.io.File(it).appendText("HELLO_SUMMARY\n") }
