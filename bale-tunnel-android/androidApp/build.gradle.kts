@@ -72,7 +72,6 @@ android {
     signingConfigs {
         if (hasReleaseSigning) {
             create("release") {
-                storeType = "PKCS12"
                 storeFile = if (envSigning) file(ksPath!!) else bundledKs!!
                 storePassword = if (envSigning) ksPass else "bale-tunnel-signing-2027"
                 keyAlias = if (envSigning) ksAlias else "bale"
