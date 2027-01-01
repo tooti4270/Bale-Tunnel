@@ -160,7 +160,7 @@ val cargoBuild by tasks.registering(Exec::class) {
         cargoCmd + " 2>&1 | tee /tmp/cargo-build.log; " +
         "rc=\${PIPESTATUS[0]}; " +
         "if [ \$rc -ne 0 ]; then " +
-        "python3 -c \"import urllib.parse;print('::error::'+urllib.parse.quote(open('/tmp/cargo-build.log',errors='ignore').read()[-6000:],safe=''))\"; " +
+        "{ echo '```'; tail -n 150 /tmp/cargo-build.log; echo '```'; } >> \"$GITHUB_STEP_SUMMARY\"; " +
         "exit \$rc; fi"
     )
     // Source-set inputs — anything a human edit would touch.
@@ -207,6 +207,6 @@ androidComponents {
 gradle.buildFinished {
     failure?.let { f ->
         val msg = generateSequence(f) { it.cause }.joinToString(" | ") { it.message ?: it.toString() }
-        println("::error::" + java.net.URLEncoder.encode(msg.take(6000), "UTF-8"))
+        System.getenv("GITHUB_STEP_SUMMARY")?.let { java.io.File(it).appendText("\n```\n" + msg.take(8000) + "\n```\n") }
     }
 }
