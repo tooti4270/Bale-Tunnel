@@ -204,9 +204,3 @@ androidComponents {
         }
     }
 }
-gradle.buildFinished {
-    failure?.let { f ->
-        val msg = generateSequence(f) { it.cause }.joinToString(" | ") { it.message ?: it.toString() }
-        System.getenv("GITHUB_STEP_SUMMARY")?.let { java.io.File(it).appendText("\n```\n" + msg.take(8000) + "\n```\n") }
-    }
-}
