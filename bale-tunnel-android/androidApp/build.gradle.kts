@@ -160,7 +160,7 @@ val cargoBuild by tasks.registering(Exec::class) {
         cargoCmd + " 2>&1 | tee /tmp/cargo-build.log; " +
         "rc=\${PIPESTATUS[0]}; " +
         "if [ \$rc -ne 0 ]; then " +
-        "{ echo '```'; tail -n 150 /tmp/cargo-build.log; echo '```'; } >> \"$GITHUB_STEP_SUMMARY\"; " +
+        "{ echo '```'; tail -n 150 /tmp/cargo-build.log; echo '```'; } >> \"\${GITHUB_STEP_SUMMARY}\"; " +
         "exit \$rc; fi"
     )
     // Source-set inputs — anything a human edit would touch.
