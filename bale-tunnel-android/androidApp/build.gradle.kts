@@ -206,10 +206,11 @@ androidComponents {
 }
 
 
-tasks.configureEach {
-    doLast {
+
+gradle.taskGraph.afterTask { task: Task, state: TaskState ->
+    state.failure?.let { f ->
         System.getenv("GITHUB_STEP_SUMMARY")?.let { p ->
-            java.io.File(p).appendText("DONE " + path + "\n")
+            java.io.File(p).appendText("\nFAILED " + task.path + " " + (f.message ?: f.toString()) + "\n")
         }
     }
 }
