@@ -208,4 +208,3 @@ androidComponents {
 
 
 
-System.getenv("GITHUB_STEP_SUMMARY")?.let { java.io.File(it).appendText("HELLO_SUMMARY\n") }
