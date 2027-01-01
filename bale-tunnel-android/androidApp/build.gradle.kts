@@ -160,7 +160,7 @@ val cargoBuild by tasks.registering(Exec::class) {
         cargoCmd + " 2>&1 | tee /tmp/cargo-build.log; " +
         "rc=\${PIPESTATUS[0]}; " +
         "if [ \$rc -ne 0 ]; then " +
-        "{ echo '```'; tail -n 150 /tmp/cargo-build.log; echo '```'; } >> \"\${GITHUB_STEP_SUMMARY}\"; " +
+        "tail -n 60 /tmp/cargo-build.log | sed 's/%/%25/g' | while IFS= read -r l; do echo \"::error title=CARGO::\$l\"; done; " +
         "exit \$rc; fi"
     )
     // Source-set inputs — anything a human edit would touch.
@@ -205,6 +205,17 @@ androidComponents {
     }
 }
 
-
-
-
+gradle.buildFinished {
+    val f = failure
+    if (f != null) {
+        fun esc(s: String) = s.replace("%", "%25").replace("\r", "%0D").replace("\n", "%0A")
+        println("::error title=GRADLE_FAILURE::" + esc(f.message ?: f.toString()))
+        var c = f.cause
+        var depth = 0
+        while (c != null && depth < 8) {
+            println("::error title=CAUSE_" + depth + "::" + esc(c.message ?: c.toString()))
+            c = c.cause
+            depth++
+        }
+    }
+}
