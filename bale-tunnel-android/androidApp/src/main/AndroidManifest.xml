@@ -30,6 +30,10 @@
             android:exported="false" />
 
         <activity
+            android:name=".WebAuthActivity"
+            android:exported="false" />
+
+        <activity
             android:name=".OtpActivity"
             android:exported="false" />
 

@@ -17,6 +17,7 @@ class PhoneAuthActivity : BaseActivity() {
 
     private lateinit var etPhone:          TextInputEditText
     private lateinit var btnSend:          MaterialButton
+    private lateinit var btnWebLogin:      MaterialButton
     private lateinit var progress:         View
     private lateinit var btnAdvanced:      TextView
     private lateinit var advancedSection:  LinearLayout
@@ -33,6 +34,7 @@ class PhoneAuthActivity : BaseActivity() {
 
         etPhone         = findViewById(R.id.etPhone)
         btnSend         = findViewById(R.id.btnSend)
+        btnWebLogin     = findViewById(R.id.btnWebLogin)
         progress        = findViewById(R.id.progress)
         btnAdvanced     = findViewById(R.id.btnAdvanced)
         advancedSection = findViewById(R.id.advancedSection)
@@ -43,6 +45,10 @@ class PhoneAuthActivity : BaseActivity() {
             val phone = etPhone.text.toString().trim()
             if (phone.length < 7) { Toast.makeText(this, "Enter a valid phone number", Toast.LENGTH_SHORT).show(); return@setOnClickListener }
             sendOtp(phone)
+        }
+
+        btnWebLogin.setOnClickListener {
+            startActivity(Intent(this, WebAuthActivity::class.java))
         }
 
         btnAdvanced.setOnClickListener {
