@@ -65,8 +65,8 @@ android {
 
     buildTypes {
         release {
-            isMinifyEnabled   = true
-            isShrinkResources = true
+            isMinifyEnabled   = false
+            isShrinkResources = false
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
@@ -205,11 +205,3 @@ androidComponents {
     }
 }
 
-gradle.taskGraph.afterTask {
-    state.failure?.let { f ->
-        val msg = f.message ?: f.toString()
-        System.getenv("GITHUB_STEP_SUMMARY")?.let { p ->
-            java.io.File(p).appendText("\nFAILED TASK: " + path + "\n```\n" + msg.take(8000) + "\n```\n")
-        }
-    }
-}
